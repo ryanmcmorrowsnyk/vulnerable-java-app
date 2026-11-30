@@ -23,22 +23,21 @@ public class VulnerableApplication {
     public static final String API_KEY = "AKIA_FAKE_JAVA_KEY_FOR_TESTING_ONLY";
 
     public static void main(String[] args) {
-        // VULNERABILITY: Debug logging enabled
-        System.setProperty("logging.level.root", "DEBUG");
+        System.setProperty("logging.level.root", "INFO");
         SpringApplication.run(VulnerableApplication.class, args);
     }
 
-    // VULNERABILITY: Insecure CORS configuration (CWE-942)
+    // FIXED: Restricted CORS configuration (Issue #8)
     @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("*")  // Allows any origin
-                        .allowedMethods("*")  // Allows all HTTP methods
-                        .allowedHeaders("*")  // Allows all headers
-                        .allowCredentials(true);  // Dangerous with wildcard origin
+                        .allowedOrigins("https://localhost:8080")
+                        .allowedMethods("GET", "POST", "PUT", "DELETE")
+                        .allowedHeaders("Authorization", "Content-Type")
+                        .allowCredentials(true);
             }
         };
     }
